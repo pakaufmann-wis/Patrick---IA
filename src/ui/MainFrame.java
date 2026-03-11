@@ -11,9 +11,8 @@ import java.util.List;
 
 public class MainFrame extends JFrame {
 
-    private DatabaseManager db;
+    private final DatabaseManager db;
 
-    // Form fields
     private JTextField txtName;
     private JTextField txtAge;
     private JTextField txtParentContact;
@@ -41,7 +40,6 @@ public class MainFrame extends JFrame {
     }
 
     private void initComponents() {
-        // ====== FORM PANEL (TOP) ======
         JPanel formPanel = new JPanel(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(4, 4, 4, 4);
@@ -69,18 +67,12 @@ public class MainFrame extends JFrame {
         addLabelAndField(formPanel, gbc, row++, "Suggested level:", txtSuggestedLevel);
         addLabelAndField(formPanel, gbc, row++, "Assigned class:", txtAssignedClass);
 
-        // Progress note (label + scroll)
-        gbc.gridx = 0;
-        gbc.gridy = row;
+        gbc.gridx = 0; gbc.gridy = row;
         formPanel.add(new JLabel("Progress note:"), gbc);
-
         gbc.gridx = 1;
-        JScrollPane noteScroll = new JScrollPane(txtProgressNote);
-        formPanel.add(noteScroll, gbc);
+        formPanel.add(new JScrollPane(txtProgressNote), gbc);
 
-        // ====== BUTTONS PANEL (BOTTOM) ======
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-
         JButton btnSuggest = new JButton("Suggest level");
         JButton btnSave = new JButton("Save / Add");
         JButton btnUpdate = new JButton("Update selected");
@@ -93,7 +85,6 @@ public class MainFrame extends JFrame {
         buttonPanel.add(btnDelete);
         buttonPanel.add(btnClear);
 
-        // ====== TABLE (MIDDLE) ======
         tableModel = new DefaultTableModel(
                 new Object[]{"ID", "Name", "Age", "Level", "Class", "Parent contact"},
                 0
@@ -107,13 +98,11 @@ public class MainFrame extends JFrame {
         table = new JTable(tableModel);
         JScrollPane tableScroll = new JScrollPane(table);
 
-        // ====== LAYOUT THE FRAME ======
         setLayout(new BorderLayout());
-        add(formPanel, BorderLayout.NORTH);   // form at top
-        add(tableScroll, BorderLayout.CENTER); // table in middle
-        add(buttonPanel, BorderLayout.SOUTH); // buttons at bottom
+        add(formPanel, BorderLayout.NORTH);
+        add(tableScroll, BorderLayout.CENTER);
+        add(buttonPanel, BorderLayout.SOUTH);
 
-        // ====== LISTENERS ======
         btnSuggest.addActionListener(e -> onSuggestLevel());
         btnSave.addActionListener(e -> onSave());
         btnUpdate.addActionListener(e -> onUpdate());
@@ -121,72 +110,119 @@ public class MainFrame extends JFrame {
         btnClear.addActionListener(e -> clearForm());
 
         table.getSelectionModel().addListSelectionListener(e -> {
-            if (!e.getValueIsAdjusting()) {
-                onTableSelectionChanged();
-            }
+            if (!e.getValueIsAdjusting()) onTableSelectionChanged();
         });
     }
 
     private void addLabelAndField(JPanel panel, GridBagConstraints gbc, int row,
                                   String labelText, JComponent field) {
-        gbc.gridx = 0;
-        gbc.gridy = row;
+        gbc.gridx = 0; gbc.gridy = row;
         panel.add(new JLabel(labelText), gbc);
-
         gbc.gridx = 1;
         panel.add(field, gbc);
     }
 
     private void onSuggestLevel() {
-        try {
-            int age = Integer.parseInt(txtAge.getText().trim());
-            int score = Integer.parseInt(txtPlacementScore.getText().trim());
-            String prior = txtPriorExperience.getText().trim();
+        String ageText = txtAge.getText().trim();
+        String scoreText = txtPlacementScore.getText().trim();
+        String prior = txtPriorExperience.getText().trim();
 
-            if (age < 5 || age > 12) {
-                JOptionPane.showMessageDialog(this,
-                        "Age must be between 5 and 12.",
-                        "Validation error",
-                        JOptionPane.ERROR_MESSAGE);
-                return;
-            }
-
-            String level = LevelSuggester.suggestLevel(age, score, prior);
-            txtSuggestedLevel.setText(level);
-
-        } catch (NumberFormatException ex) {
+        if (ageText.isEmpty() || scoreText.isEmpty()) {
             JOptionPane.showMessageDialog(this,
-                    "Please enter valid numbers for age and placement score.",
+                    "Age and placement score are required to suggest a level.",
                     "Validation error",
                     JOptionPane.ERROR_MESSAGE);
+            return;
         }
+
+        int age, score;
+
+        try {
+            age = Integer.parseInt(ageText);
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "Age must be a valid number.",
+                    "Validation error",
+                    JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        if (age < 5 || age > 12) {
+            JOptionPane.showMessageDialog(this,
+                    "Age must be between 5 and 12.",
+                    "Validation error",
+                    JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        try {
+            score = Integer.parseInt(scoreText);
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "Placement score must be a valid number.",
+                    "Validation error",
+                    JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        if (score < 0 || score > 100) {
+            JOptionPane.showMessageDialog(this,
+                    "Placement score must be between 0 and 100.",
+                    "Validation error",
+                    JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        String level = LevelSuggester.suggestLevel(age, score, prior);
+        txtSuggestedLevel.setText(level);
     }
 
     private boolean validateForm() {
         String name = txtName.getText().trim();
         String ageText = txtAge.getText().trim();
         String contact = txtParentContact.getText().trim();
+        String assigned = txtAssignedClass.getText().trim();
+        String scoreText = txtPlacementScore.getText().trim();
 
-        if (name.isEmpty() || ageText.isEmpty() || contact.isEmpty()) {
+        if (name.isEmpty() || ageText.isEmpty() || contact.isEmpty() || assigned.isEmpty()) {
             JOptionPane.showMessageDialog(this,
-                    "Name, age, and parent contact are required.",
+                    "Name, age, parent contact, and assigned class are required.",
                     "Validation error",
                     JOptionPane.ERROR_MESSAGE);
             return false;
         }
 
+        int age;
         try {
-            int age = Integer.parseInt(ageText);
-            if (age < 5 || age > 12) {
-                JOptionPane.showMessageDialog(this,
-                        "Age must be between 5 and 12.",
-                        "Validation error",
-                        JOptionPane.ERROR_MESSAGE);
-                return false;
-            }
+            age = Integer.parseInt(ageText);
         } catch (NumberFormatException ex) {
             JOptionPane.showMessageDialog(this,
                     "Age must be a valid number.",
+                    "Validation error",
+                    JOptionPane.ERROR_MESSAGE);
+            return false;
+        }
+        if (age < 5 || age > 12) {
+            JOptionPane.showMessageDialog(this,
+                    "Age must be between 5 and 12.",
+                    "Validation error",
+                    JOptionPane.ERROR_MESSAGE);
+            return false;
+        }
+
+        int score;
+        try {
+            score = Integer.parseInt(scoreText);
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "Placement score must be a valid number.",
+                    "Validation error",
+                    JOptionPane.ERROR_MESSAGE);
+            return false;
+        }
+        if (score < 0 || score > 100) {
+            JOptionPane.showMessageDialog(this,
+                    "Placement score must be between 0 and 100.",
                     "Validation error",
                     JOptionPane.ERROR_MESSAGE);
             return false;
@@ -201,29 +237,18 @@ public class MainFrame extends JFrame {
         String name = txtName.getText().trim();
         int age = Integer.parseInt(txtAge.getText().trim());
         String contact = txtParentContact.getText().trim();
-
-        int score = 0;
-        try {
-            String scoreText = txtPlacementScore.getText().trim();
-            if (!scoreText.isEmpty()) {
-                score = Integer.parseInt(scoreText);
-            }
-        } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this,
-                    "Placement score must be a number between 0 and 100.",
-                    "Validation error",
-                    JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-
+        int score = Integer.parseInt(txtPlacementScore.getText().trim());
         String prior = txtPriorExperience.getText().trim();
-        String suggested = txtSuggestedLevel.getText().trim();
         String assigned = txtAssignedClass.getText().trim();
         String progress = txtProgressNote.getText().trim();
+
+        String suggested = LevelSuggester.suggestLevel(age, score, prior);
+        txtSuggestedLevel.setText(suggested);
 
         Student s = new Student(name, age, contact, score, prior, suggested, assigned, progress);
         db.addStudent(s);
 
+        JOptionPane.showMessageDialog(this, "Student saved.", "Success", JOptionPane.INFORMATION_MESSAGE);
         loadStudentsIntoTable();
         clearForm();
     }
@@ -242,30 +267,18 @@ public class MainFrame extends JFrame {
         String name = txtName.getText().trim();
         int age = Integer.parseInt(txtAge.getText().trim());
         String contact = txtParentContact.getText().trim();
-
-        int score = 0;
-        try {
-            String scoreText = txtPlacementScore.getText().trim();
-            if (!scoreText.isEmpty()) {
-                score = Integer.parseInt(scoreText);
-            }
-        } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this,
-                    "Placement score must be a number between 0 and 100.",
-                    "Validation error",
-                    JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-
+        int score = Integer.parseInt(txtPlacementScore.getText().trim());
         String prior = txtPriorExperience.getText().trim();
-        String suggested = txtSuggestedLevel.getText().trim();
         String assigned = txtAssignedClass.getText().trim();
         String progress = txtProgressNote.getText().trim();
 
-        Student s = new Student(selectedStudentId, name, age, contact,
-                score, prior, suggested, assigned, progress);
+        String suggested = LevelSuggester.suggestLevel(age, score, prior);
+        txtSuggestedLevel.setText(suggested);
+
+        Student s = new Student(selectedStudentId, name, age, contact, score, prior, suggested, assigned, progress);
         db.updateStudent(s);
 
+        JOptionPane.showMessageDialog(this, "Student updated.", "Success", JOptionPane.INFORMATION_MESSAGE);
         loadStudentsIntoTable();
         clearForm();
     }
@@ -286,6 +299,7 @@ public class MainFrame extends JFrame {
 
         if (confirm == JOptionPane.YES_OPTION) {
             db.deleteStudent(selectedStudentId);
+            JOptionPane.showMessageDialog(this, "Student deleted.", "Success", JOptionPane.INFORMATION_MESSAGE);
             loadStudentsIntoTable();
             clearForm();
         }
@@ -299,35 +313,18 @@ public class MainFrame extends JFrame {
         }
 
         selectedStudentId = (int) tableModel.getValueAt(row, 0);
+        Student full = db.getStudentById(selectedStudentId);
 
-        // basic fields from table
-        String name = (String) tableModel.getValueAt(row, 1);
-        int age = (int) tableModel.getValueAt(row, 2);
-        String level = (String) tableModel.getValueAt(row, 3);
-        String assignedClass = (String) tableModel.getValueAt(row, 4);
-        String contact = (String) tableModel.getValueAt(row, 5);
+        if (full == null) return;
 
-        // get full student for extra fields
-        Student full = db.getAllStudents().stream()
-                .filter(s -> s.getId() == selectedStudentId)
-                .findFirst()
-                .orElse(null);
-
-        txtName.setText(name);
-        txtAge.setText(String.valueOf(age));
-        txtParentContact.setText(contact);
-        txtSuggestedLevel.setText(level);
-        txtAssignedClass.setText(assignedClass);
-
-        if (full != null) {
-            txtPlacementScore.setText(String.valueOf(full.getPlacementScore()));
-            txtPriorExperience.setText(full.getPriorExperience());
-            txtProgressNote.setText(full.getProgressNote());
-        } else {
-            txtPlacementScore.setText("");
-            txtPriorExperience.setText("");
-            txtProgressNote.setText("");
-        }
+        txtName.setText(full.getName());
+        txtAge.setText(String.valueOf(full.getAge()));
+        txtParentContact.setText(full.getParentContact());
+        txtPlacementScore.setText(String.valueOf(full.getPlacementScore()));
+        txtPriorExperience.setText(full.getPriorExperience());
+        txtSuggestedLevel.setText(full.getSuggestedLevel());
+        txtAssignedClass.setText(full.getAssignedClass());
+        txtProgressNote.setText(full.getProgressNote());
     }
 
     private void clearForm() {

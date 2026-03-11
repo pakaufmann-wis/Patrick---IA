@@ -1,4 +1,5 @@
 package db;
+
 import model.Student;
 import java.sql.*;
 import java.util.ArrayList;
@@ -15,17 +16,16 @@ public class DatabaseManager {
         return DriverManager.getConnection(DB_URL);
     }
 
-    // Create table if it doesn't exist
     private void createStudentsTableIfNeeded() {
         String sql = "CREATE TABLE IF NOT EXISTS students (" +
                 "id INTEGER PRIMARY KEY AUTOINCREMENT," +
                 "name TEXT NOT NULL," +
                 "age INTEGER NOT NULL," +
                 "parent_contact TEXT NOT NULL," +
-                "placement_score INTEGER," +
+                "placement_score INTEGER NOT NULL," +
                 "prior_experience TEXT," +
                 "suggested_level TEXT," +
-                "assigned_class TEXT," +
+                "assigned_class TEXT NOT NULL," +
                 "progress_note TEXT" +
                 ")";
 
@@ -36,11 +36,10 @@ public class DatabaseManager {
             e.printStackTrace();
         }
     }
-    // Insert a student
+
     public void addStudent(Student s) {
         String sql = "INSERT INTO students " +
-                "(name, age, parent_contact, placement_score, prior_experience, " +
-                "suggested_level, assigned_class, progress_note) " +
+                "(name, age, parent_contact, placement_score, prior_experience, suggested_level, assigned_class, progress_note) " +
                 "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = getConnection();
@@ -61,11 +60,10 @@ public class DatabaseManager {
         }
     }
 
-    // Update a student
     public void updateStudent(Student s) {
         String sql = "UPDATE students SET " +
-                "name = ?, age = ?, parent_contact = ?, placement_score = ?, " +
-                "prior_experience = ?, suggested_level = ?, assigned_class = ?, progress_note = ? " +
+                "name = ?, age = ?, parent_contact = ?, placement_score = ?, prior_experience = ?, " +
+                "suggested_level = ?, assigned_class = ?, progress_note = ? " +
                 "WHERE id = ?";
 
         try (Connection conn = getConnection();
@@ -87,7 +85,6 @@ public class DatabaseManager {
         }
     }
 
-    // Delete a student
     public void deleteStudent(int id) {
         String sql = "DELETE FROM students WHERE id = ?";
 
@@ -102,7 +99,6 @@ public class DatabaseManager {
         }
     }
 
-    // Get all students
     public List<Student> getAllStudents() {
         List<Student> list = new ArrayList<>();
         String sql = "SELECT * FROM students ORDER BY name";
@@ -132,18 +128,17 @@ public class DatabaseManager {
         return list;
     }
 
-    // Search by name
-    public List<Student> searchStudentsByName(String nameFragment) {
-        List<Student> list = new ArrayList<>();
-        String sql = "SELECT * FROM students WHERE name LIKE ? ORDER BY name";
+    public Student getStudentById(int id) {
+        String sql = "SELECT * FROM students WHERE id = ?";
 
         try (Connection conn = getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            ps.setString(1, "%" + nameFragment + "%");
+            ps.setInt(1, id);
+
             try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    Student s = new Student(
+                if (rs.next()) {
+                    return new Student(
                             rs.getInt("id"),
                             rs.getString("name"),
                             rs.getInt("age"),
@@ -154,13 +149,11 @@ public class DatabaseManager {
                             rs.getString("assigned_class"),
                             rs.getString("progress_note")
                     );
-                    list.add(s);
                 }
             }
-
         } catch (SQLException e) {
             e.printStackTrace();
         }
-        return list;
+        return null;
     }
 }

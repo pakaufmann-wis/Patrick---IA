@@ -1,7 +1,7 @@
 package model;
 
 public class Student {
-    private int id; // primary key from DB
+    private int id;
     private String name;
     private int age;
     private String parentContact;
@@ -11,11 +11,16 @@ public class Student {
     private String assignedClass;
     private String progressNote;
 
-    // Constructor without id
-    public Student(String name, int age, String parentContact,
-                   int placementScore, String priorExperience,
-                   String suggestedLevel, String assignedClass,
-                   String progressNote) {
+    // Constructor for NEW students (no id yet)
+    public Student(String name, int age, String parentContact, int placementScore,
+                   String priorExperience, String suggestedLevel, String assignedClass, String progressNote) {
+        this(-1, name, age, parentContact, placementScore, priorExperience, suggestedLevel, assignedClass, progressNote);
+    }
+
+    // Constructor for students read from DB (has id)
+    public Student(int id, String name, int age, String parentContact, int placementScore,
+                   String priorExperience, String suggestedLevel, String assignedClass, String progressNote) {
+        this.id = id;
         this.name = name;
         this.age = age;
         this.parentContact = parentContact;
@@ -26,76 +31,23 @@ public class Student {
         this.progressNote = progressNote;
     }
 
-    // Constructor with id
-    public Student(int id, String name, int age, String parentContact,
-                   int placementScore, String priorExperience,
-                   String suggestedLevel, String assignedClass,
-                   String progressNote) {
-        this(name, age, parentContact, placementScore,
-                priorExperience, suggestedLevel, assignedClass, progressNote);
-        this.id = id;
-    }
+    public int getId() { return id; }
+    public String getName() { return name; }
+    public int getAge() { return age; }
+    public String getParentContact() { return parentContact; }
+    public int getPlacementScore() { return placementScore; }
+    public String getPriorExperience() { return priorExperience; }
+    public String getSuggestedLevel() { return suggestedLevel; }
+    public String getAssignedClass() { return assignedClass; }
+    public String getProgressNote() { return progressNote; }
 
-    public int getId() {
-        return id;
-    }
-    public void setId(int id) {
-        this.id = id;
-    }
-
-    public String getName() {
-        return name;
-    }
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public int getAge() {
-        return age;
-    }
-    public void setAge(int age) {
-        this.age = age;
-    }
-
-    public String getParentContact() {
-        return parentContact;
-    }
-    public void setParentContact(String parentContact) {
-        this.parentContact = parentContact;
-    }
-
-    public int getPlacementScore() {
-        return placementScore;
-    }
-    public void setPlacementScore(int placementScore) {
-        this.placementScore = placementScore;
-    }
-
-    public String getPriorExperience() {
-        return priorExperience;
-    }
-    public void setPriorExperience(String priorExperience) {
-        this.priorExperience = priorExperience;
-    }
-
-    public String getSuggestedLevel() {
-        return suggestedLevel;
-    }
-    public void setSuggestedLevel(String suggestedLevel) {
-        this.suggestedLevel = suggestedLevel;
-    }
-
-    public String getAssignedClass() {
-        return assignedClass;
-    }
-    public void setAssignedClass(String assignedClass) {
-        this.assignedClass = assignedClass;
-    }
-
-    public String getProgressNote() {
-        return progressNote;
-    }
-    public void setProgressNote(String progressNote) {
-        this.progressNote = progressNote;
-    }
+    public void setId(int id) { this.id = id; }
+    public void setName(String name) { this.name = name; }
+    public void setAge(int age) { this.age = age; }
+    public void setParentContact(String parentContact) { this.parentContact = parentContact; }
+    public void setPlacementScore(int placementScore) { this.placementScore = placementScore; }
+    public void setPriorExperience(String priorExperience) { this.priorExperience = priorExperience; }
+    public void setSuggestedLevel(String suggestedLevel) { this.suggestedLevel = suggestedLevel; }
+    public void setAssignedClass(String assignedClass) { this.assignedClass = assignedClass; }
+    public void setProgressNote(String progressNote) { this.progressNote = progressNote; }
 }
